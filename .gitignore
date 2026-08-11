@@ -1,0 +1,14 @@
+# qmake / build artifacts
+source/Makefile*
+source/.qmake.stash
+source/*.o
+source/moc_*.cpp
+source/moc_*.o
+source/moc_predefs.h
+source/ui_*.h
+source/object_script.*
+*.app/
+3ddose_tools
+3ddose_tools.exe
+*.pro.user
+.DS_Store

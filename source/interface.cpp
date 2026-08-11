@@ -182,7 +182,7 @@ Interface::~Interface() {
 *******************************************************************************/
 void Interface::addDose() {
     QStringList paths =
-        QFileDialog::getOpenFileNames(0, tr("Load Files"), 0,
+        QFileDialog::getOpenFileNames(nullptr, tr("Load Files"), QString(),
                                       tr("3ddose (*.3ddose *.b3ddose)"));
 
     // Set up the progress bar
@@ -289,7 +289,7 @@ void Interface::outputDose() {
     for (int i = 0; i < data->size(); i++)
         if (doseList->selectedItems().contains(doseList->item(i))) {
             path =
-                QFileDialog::getSaveFileName(0, tr("Save File ") +
+                QFileDialog::getSaveFileName(nullptr, tr("Save File ") +
                                              doseList->item(i)->text(),
                                              doseList->item(i)->text(),
                                              tr("3ddose (*.3ddose *.b3ddose)"));
@@ -356,10 +356,10 @@ void Interface::doseAtPoints() {
     QFile *file;
     QTextStream *input;
 
-    QString path = QFileDialog::getOpenFileName(0, tr("Open File"), 0,
+    QString path = QFileDialog::getOpenFileName(nullptr, tr("Open File"), QString(),
                    tr("Points File (*.txt)"));
 
-    if (path == 0) {
+    if (path.isEmpty()) {
         return;
     }
 
@@ -483,9 +483,9 @@ void Interface::doseAtPoints() {
                 }
 			}
 
-    path = QFileDialog::getSaveFileName(0, tr("Save File"), 0,
+    path = QFileDialog::getSaveFileName(nullptr, tr("Save File"), QString(),
                                         tr("Dose at Points (*.txt)"));
-    if (path == 0) {
+    if (path.isEmpty()) {
         return;
     }
 
@@ -509,7 +509,7 @@ void Interface::doseAtPoints() {
                     s = s.left(30);
                 }
 
-                *input << qSetFieldWidth(30) << center << s
+                *input << qSetFieldWidth(30) << Qt::center << s
                        << qSetFieldWidth(0) << "|";
                 if (i != data->size()-1) {
                     *input << "|";
@@ -574,10 +574,10 @@ void Interface::rebinBounds() {
     QFile *file;
     QTextStream *input;
 
-    QString path = QFileDialog::getOpenFileName(0, tr("Open File"), 0,
+    QString path = QFileDialog::getOpenFileName(nullptr, tr("Open File"), QString(),
                    tr("Boundaries File (*.txt)"));
 
-    if (path == 0) {
+    if (path.isEmpty()) {
         return;
     }
 
@@ -1226,7 +1226,7 @@ void Interface::plotAxis() {
             }
 		}
 
-    QString path = QFileDialog::getSaveFileName(0, tr("Save File "), 0,
+    QString path = QFileDialog::getSaveFileName(nullptr, tr("Save File "), QString(),
                    tr("Comma Separated Values ") +
                    tr("(*.csv)"));
     if (path == "") {
@@ -1246,12 +1246,10 @@ void Interface::plotAxis() {
         QString name = path.section("/",path.count("/"),path.count("/"));
         name = name.left(name.size() - (path.endsWith(tr(".csv"))?4:5));
         *input << name << "\n";
-        int n = 0;
         for (int i = 0; i < data->size(); i++)
             if (doseList->selectedItems().contains(doseList->item(i))) {
                 *input << doseList->item(i)->text() << "\n";
                 *input << (*data)[i]->plot(axis, h, u, j, k);
-                n++;
             }
 
         *input << "\n";
@@ -1262,7 +1260,7 @@ void Interface::plotAxis() {
 
 void Interface::selectEGSFile() {
     QString path =
-        QFileDialog::getOpenFileName(0, tr("Open File"), 0,
+        QFileDialog::getOpenFileName(nullptr, tr("Open File"), QString(),
                                      tr("EGSphant File (*.egsphant *.begsphant)"));
     if (path == "") {
         return;
@@ -1304,7 +1302,7 @@ void Interface::selectEGSFile() {
 
 void Interface::selectStatEGSFile() {
     QString path =
-        QFileDialog::getOpenFileName(0, tr("Open File"), 0,
+        QFileDialog::getOpenFileName(nullptr, tr("Open File"), QString(),
                                      tr("EGSphant File (*.egsphant *.begsphant)"));
     if (path == "") {
         return;
@@ -1387,7 +1385,7 @@ void Interface::plotLine() {
             }
 		}
 
-    QString path = QFileDialog::getSaveFileName(0, tr("Save File "), 0,
+    QString path = QFileDialog::getSaveFileName(nullptr, tr("Save File "), QString(),
                    tr("Comma Separated Values ") +
                    tr("(*.csv)"));
     if (path == "") {
@@ -1414,7 +1412,6 @@ void Interface::plotLine() {
         name = name.left(name.size() - (path.endsWith(tr(".csv"))?4:5));
         *input << name << "\n";
 
-        int n = 0;
         double val = 0, err = 0;
         for (int i = 0; i < data->size(); i++)
             if (doseList->selectedItems().contains(doseList->item(i))) {
@@ -1447,7 +1444,6 @@ void Interface::plotLine() {
                     *input << QString::number(val*err, 'E', 6);
                     *input << "\n";
                 }
-                n++;
             }
 
         *input << "\n";
@@ -1457,7 +1453,7 @@ void Interface::plotLine() {
 }
 
 void Interface::plotDVH() {
-    QString path = QFileDialog::getSaveFileName(0, tr("Save File "), 0,
+    QString path = QFileDialog::getSaveFileName(nullptr, tr("Save File "), QString(),
                    tr("Comma Separated Values ") +
                    tr("(*.csv)"));
     if (path == "") {
@@ -1514,7 +1510,6 @@ void Interface::plotDVH() {
         name = name.left(name.size() - (path.endsWith(tr(".csv"))?4:5));
         *input << name << "\n";
 
-        int n = 0;
         for (int i = 0; i < data->size(); i++)
             if (doseList->selectedItems().contains(doseList->item(i))) {
                 *input << doseList->item(i)->text() << "\n";
@@ -1560,7 +1555,6 @@ void Interface::plotDVH() {
                                                &eAvg, &err, &maxErr, &totVol,
                                                &nVox, &Dx, &Vx);
 
-                n++;
             }
 
         *input << "\n";
@@ -1569,9 +1563,9 @@ void Interface::plotDVH() {
     delete file;
 
     if (dvhExtra->isChecked()) {
-        QString path2 = QFileDialog::getSaveFileName(0, tr("Save File"), 0,
+        QString path2 = QFileDialog::getSaveFileName(nullptr, tr("Save File"), QString(),
                         tr("Additional Statistics (*.txt)"));
-        if (path2 == 0) {
+        if (path2.isEmpty()) {
             return;
         }
 
@@ -1629,7 +1623,7 @@ void Interface::plotDVHReg() {
             }
         }
 
-    QString path = QFileDialog::getSaveFileName(0, tr("Save File "), 0,
+    QString path = QFileDialog::getSaveFileName(nullptr, tr("Save File "), QString(),
                    tr("Comma Separated Values ") +
                    tr("(*.csv)"));
     if (path == "") {
@@ -1684,7 +1678,6 @@ void Interface::plotDVHReg() {
         name = name.left(name.size() - (path.endsWith(tr(".csv"))?4:5));
         *input << name << "\n";
 
-        int n = 0;
         for (int i = 0; i < data->size(); i++)
             if (doseList->selectedItems().contains(doseList->item(i))) {
                 xi = dvhxi->getText().toDouble();
@@ -1737,7 +1730,6 @@ void Interface::plotDVHReg() {
                                                &avg, &eAvg, &err, &maxErr,
                                                &totVol, &nVox, &Dx, &Vx);
 
-                n++;
             }
 
         *input << "\n";
@@ -1746,9 +1738,9 @@ void Interface::plotDVHReg() {
     delete file;
 
     if (dvhExtra->isChecked()) {
-        QString path2 = QFileDialog::getSaveFileName(0, tr("Save File"), 0,
+        QString path2 = QFileDialog::getSaveFileName(nullptr, tr("Save File"), QString(),
                         tr("Additional Statistics (*.txt)"));
-        if (path2 == 0) {
+        if (path2.isEmpty()) {
             return;
         }
 
@@ -1789,7 +1781,7 @@ void Interface::plotDVHMed() {
             }
         }
 
-    QString path = QFileDialog::getSaveFileName(0, tr("Save File "), 0,
+    QString path = QFileDialog::getSaveFileName(nullptr, tr("Save File "), QString(),
                    tr("Comma Separated Values ") +
                    tr("(*.csv)"));
     if (path == "") {
@@ -1844,7 +1836,6 @@ void Interface::plotDVHMed() {
         name = name.left(name.size() - (path.endsWith(tr(".csv"))?4:5));
         *input << name << "\n";
 
-        int n = 0;
         for (int i = 0; i < data->size(); i++)
             if (doseList->selectedItems().contains(doseList->item(i))) {
                 *input << doseList->item(i)->text() << "\n";
@@ -1876,7 +1867,6 @@ void Interface::plotDVHMed() {
                                                &avg, &eAvg, &err, &maxErr,
                                                &totVol, &nVox, &Dx, &Vx);
 
-                n++;
             }
 
         *input << "\n";
@@ -1885,9 +1875,9 @@ void Interface::plotDVHMed() {
     delete file;
 
     if (dvhExtra->isChecked()) {
-        QString path2 = QFileDialog::getSaveFileName(0, tr("Save File"), 0,
+        QString path2 = QFileDialog::getSaveFileName(nullptr, tr("Save File"), QString(),
                         tr("Additional Statistics (*.txt)"));
-        if (path2 == 0) {
+        if (path2.isEmpty()) {
             return;
         }
 
@@ -1949,7 +1939,7 @@ void Interface::plot() {
 // The 3 stat functions for different region cases need to be combined,
 // the current state is embarrassingly bad
 void Interface::statH(Dose *comp) {
-    QString path = QFileDialog::getSaveFileName(0, tr("Save File "), 0,
+    QString path = QFileDialog::getSaveFileName(nullptr, tr("Save File "), QString(),
                    tr("Comma Separated Values ") +
                    tr("(*.csv)"));
     if (path == "") {
@@ -2101,7 +2091,6 @@ void Interface::statH(Dose *comp) {
             maxFinal = statMax->getText().toDouble();
         }
 
-        int n = 0;
         for (int i = 0; i < data->size(); i++)
             if (doseList->selectedItems().contains(doseList->item(i))) {
                 temp.copyDose((*data)[i]);
@@ -2182,7 +2171,6 @@ void Interface::statH(Dose *comp) {
                                     + QString(" ") + "               |";
                     }
                 }
-                n++;
             }
 
         delete input;
@@ -2190,9 +2178,9 @@ void Interface::statH(Dose *comp) {
     delete file;
 
     if (statExtra->isChecked()) {
-        QString path2 = QFileDialog::getSaveFileName(0, tr("Save File"), 0,
+        QString path2 = QFileDialog::getSaveFileName(nullptr, tr("Save File"), QString(),
                         tr("Additional Statistics (*.txt)"));
-        if (path2 == 0) {
+        if (path2.isEmpty()) {
             return;
         }
 
@@ -2226,7 +2214,7 @@ void Interface::statHReg(Dose *comp) {
     yf = statyf->getText().toDouble();
     zf = statzf->getText().toDouble();
 
-    QString path = QFileDialog::getSaveFileName(0, tr("Save File "), 0,
+    QString path = QFileDialog::getSaveFileName(nullptr, tr("Save File "), QString(),
                    tr("Comma Separated Values ") +
                    tr("(*.csv)"));
     if (path == "") {
@@ -2375,7 +2363,6 @@ void Interface::statHReg(Dose *comp) {
                 }
             }
 
-        int n = 0;
         for (int i = 0; i < data->size(); i++)
             if (doseList->selectedItems().contains(doseList->item(i))) {
                 temp.copyDose((*data)[i]);
@@ -2456,7 +2443,6 @@ void Interface::statHReg(Dose *comp) {
                                     + QString(" ") + "               |";
                     }
                 }
-                n++;
             }
 
         delete input;
@@ -2464,9 +2450,9 @@ void Interface::statHReg(Dose *comp) {
     delete file;
 
     if (statExtra->isChecked()) {
-        QString path2 = QFileDialog::getSaveFileName(0, tr("Save File"), 0,
+        QString path2 = QFileDialog::getSaveFileName(nullptr, tr("Save File"), QString(),
                         tr("Additional Statistics (*.txt)"));
-        if (path2 == 0) {
+        if (path2.isEmpty()) {
             return;
         }
 
@@ -2508,7 +2494,7 @@ void Interface::statHMed(Dose *comp) {
             }
         }
 
-    QString path = QFileDialog::getSaveFileName(0, tr("Save File "), 0,
+    QString path = QFileDialog::getSaveFileName(nullptr, tr("Save File "), QString(),
                    tr("Comma Separated values ") +
                    tr("(*.csv)"));
     if (path == "") {
@@ -2657,7 +2643,6 @@ void Interface::statHMed(Dose *comp) {
                 }
             }
 
-        int n = 0;
         for (int i = 0; i < data->size(); i++)
             if (doseList->selectedItems().contains(doseList->item(i))) {
                 temp.copyDose((*data)[i]);
@@ -2739,7 +2724,6 @@ void Interface::statHMed(Dose *comp) {
                                     + QString(" ") + "               |";
                     }
                 }
-                n++;
             }
 
         delete input;
@@ -2747,9 +2731,9 @@ void Interface::statHMed(Dose *comp) {
     delete file;
 
     if (statExtra->isChecked()) {
-        QString path2 = QFileDialog::getSaveFileName(0, tr("Save File"), 0,
+        QString path2 = QFileDialog::getSaveFileName(nullptr, tr("Save File"), QString(),
                         tr("Additional Statistics (*.txt)"));
-        if (path2 == 0) {
+        if (path2.isEmpty()) {
             return;
         }
 

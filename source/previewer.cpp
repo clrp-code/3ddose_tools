@@ -4,18 +4,21 @@
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~Hover Label Class~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 *******************************************************************************/
 void HoverLabel::mouseMoveEvent(QMouseEvent *event) {
-    if (event->x() > 0 && event->x() < width() && event->y() > 0 && event->y() < height()) {
-        emit mouseMoved(event->x(),event->y());
+    const QPointF pos = event->position();
+    if (pos.x() > 0 && pos.x() < width() && pos.y() > 0 && pos.y() < height()) {
+        emit mouseMoved(int(pos.x()), int(pos.y()));
     }
     event->accept();
 }
 
 void HoverLabel::wheelEvent(QWheelEvent *event) {
-    if (event->delta() > 0 && event->x() > 0 && event->x() < width() && event->y() > 0 && event->y() < height()) {
-        emit mouseWheelUp();
-    }
-    else if (event->x() > 0 && event->x() < width() && event->y() > 0 && event->y() < height()) {
-        emit mouseWheelDown();
+    const QPointF pos = event->position();
+    if (pos.x() > 0 && pos.x() < width() && pos.y() > 0 && pos.y() < height()) {
+        if (event->angleDelta().y() > 0) {
+            emit mouseWheelUp();
+        } else {
+            emit mouseWheelDown();
+        }
     }
     event->accept();
 }
@@ -111,7 +114,7 @@ void Previewer::createLayout() {
     //style += "}";
 
     errors = new QErrorMessage();
-    errors->setHidden(TRUE);
+    errors->setHidden(true);
     errors->setWindowTitle(tr("Error"));
     window = new QWidget();
     layout = new QGridLayout();
@@ -274,7 +277,7 @@ void Previewer::createLayout() {
 
     window->setStyleSheet(style);
     window->setLayout(layout);
-    window->setHidden(TRUE);
+    window->setHidden(true);
     window->setWindowTitle(tr("Previewer"));
 
     // Progress Bar
@@ -407,7 +410,7 @@ void Previewer::connectLayout() {
 *******************************************************************************/
 void Previewer::loadPhantom() {
     QString path =
-        QFileDialog::getOpenFileName(0, tr("Open File"), 0,
+        QFileDialog::getOpenFileName(nullptr, tr("Open File"), QString(),
                                      tr("EGSphant File (*.egsphant *begsphant)"));
     if (path == "") {
         return;
@@ -440,60 +443,47 @@ void Previewer::loadPhantom() {
 }
 
 void Previewer::checkBounds() {
-    char flag = FALSE;
     if (phant.nx && phant.ny && phant.nz) {
         if (!dimBox->currentText().compare("x axis")) {
             if (dimai->getText().toDouble() < phant.y[0]) {
                 dimai->setText(phant.y[0]);
-                flag++;
             }
             if (dimaf->getText().toDouble() > phant.y[phant.ny]) {
                 dimaf->setText(phant.y[phant.ny]);
-                flag++;
             }
             if (dimbi->getText().toDouble() < phant.z[0]) {
                 dimbi->setText(phant.z[0]);
-                flag++;
             }
             if (dimaf->getText().toDouble() > phant.z[phant.nz]) {
                 dimbf->setText(phant.z[phant.nz]);
-                flag++;
             }
         }
         else if (!dimBox->currentText().compare("y axis")) {
             if (dimai->getText().toDouble() < phant.x[0]) {
                 dimai->setText(phant.x[0]);
-                flag++;
             }
             if (dimaf->getText().toDouble() > phant.x[phant.nx]) {
                 dimaf->setText(phant.x[phant.nx]);
-                flag++;
             }
             if (dimbi->getText().toDouble() < phant.z[0]) {
                 dimbi->setText(phant.z[0]);
-                flag++;
             }
             if (dimaf->getText().toDouble() > phant.z[phant.nz]) {
                 dimbf->setText(phant.z[phant.nz]);
-                flag++;
             }
         }
         else if (!dimBox->currentText().compare("z axis")) {
             if (dimai->getText().toDouble() < phant.x[0]) {
                 dimai->setText(phant.x[0]);
-                flag++;
             }
             if (dimaf->getText().toDouble() > phant.x[phant.nx]) {
                 dimaf->setText(phant.x[phant.nx]);
-                flag++;
             }
             if (dimbi->getText().toDouble() < phant.y[0]) {
                 dimbi->setText(phant.y[0]);
-                flag++;
             }
             if (dimbf->getText().toDouble() > phant.y[phant.ny]) {
                 dimbf->setText(phant.y[phant.ny]);
-                flag++;
             }
         }
 		redraw();
@@ -876,7 +866,7 @@ void Previewer::updateImage() {
 		pen.setColor(Qt::black);
 		
 		QFont font;
-		font.setWeight(75);
+		font.setWeight(QFont::Bold);
 		font.setPointSize(16);
 		
 		painter.begin(picture);
@@ -920,7 +910,7 @@ void Previewer::updateImage() {
 }
 
 void Previewer::saveImage() {
-    QString path = QFileDialog::getSaveFileName(0, tr("Save File"), "",
+    QString path = QFileDialog::getSaveFileName(nullptr, tr("Save File"), QString(),
                    tr("PNG (*.png)"));
     if (path == "") {
         return;
@@ -946,8 +936,8 @@ void Previewer::updateDoses() {
 }
 
 void Previewer::closePreview() {
-    this->setDisabled(TRUE);
-    mom->setEnabled(TRUE);
+    this->setDisabled(true);
+    mom->setEnabled(true);
     window->hide();
 }
 

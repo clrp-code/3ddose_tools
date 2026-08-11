@@ -1,31 +1,39 @@
-# Compiling information for those with Qt5 dev tools installed:
+# 3ddose_tools
 
-To compile, go to the source directory and invoke the following 2 commands:
+3ddose file analysis tool (CLRP). Requires **Qt 6**.
 
-```
-3ddose_tools/source> qmake
-3ddose_tools/source> make
-```
+## Build
 
-and an executable should appear in the parent directory.
-
-# How to install from scratch
-
-If you don't have Qt5 installed, then you will need to do it manually, or through a package manager (like apt-get in Ubuntu).  Here's an Ubuntu example:
+With Qt 6 development tools installed:
 
 ```
-sudo apt-get install qtbase5-dev qt5-qmake qtbase5-dev-tools
+cd 3ddose_tools/source
+qmake6   # or: qmake  (if it points at Qt 6)
+make
 ```
 
-Navigate to the directory you intend to install in, and invoke the following commands:
+The executable appears in the parent directory as `3ddose_tools`.
+
+### macOS (Homebrew)
 
 ```
-> git clone https://github.com/MartinMartinov/3ddose_tools
-> cd 3ddose_tools/source/
-3ddose_tools/source> qmake
-3ddose_tools/source> make
-3ddose_tools/source> cd ..
-3ddose_tools> ./3ddose_tools
+brew install qt
+cd 3ddose_tools/source
+/opt/homebrew/opt/qt/bin/qmake
+make
 ```
 
-and you should launch 3ddose_tools.
+### Ubuntu / Debian
+
+```
+sudo apt-get install qt6-base-dev qt6-base-dev-tools
+cd 3ddose_tools/source
+qmake6
+make
+```
+
+## Clone
+
+```
+git clone https://github.com/clrp-code/3ddose_tools
+```
